@@ -1,0 +1,14 @@
+const express = require('express');
+const router = express.Router();
+const inventoryController = require('../controllers/inventory.controller');
+router.get('/transactions', inventoryController.getTransactions);
+router.post('/transactions', inventoryController.addTransaction);
+router.get('/definitions', inventoryController.getDefinitions);
+router.get('/settings', inventoryController.getSettings);
+router.get('/notifications', inventoryController.getNotifications);
+router.post('/notifications', inventoryController.addNotification);
+router.post('/notifications/:id/read', inventoryController.markAsRead);
+router.post('/notifications/read-all', inventoryController.markAllAsRead);
+router.delete('/notifications', inventoryController.clearNotifications);
+router.get('/events', inventoryController.getEvents);
+module.exports = router;
