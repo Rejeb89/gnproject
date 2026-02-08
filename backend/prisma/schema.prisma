@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id       String @id @default(uuid())
+  username String @unique
+  password String
+  role     String @default("user")
+}
+model Transaction {
+  id                   String   @id @default(uuid())
+  type                 String
+  equipmentName        String
+  category             String?
+  quantity             Int
+  party                String
+  date                 DateTime @default(now())
+  receiptNumber        String
+  notes                String?
+  withdrawalOfficerName String?
+  withdrawalOfficerRank String?
+}
+model Party {
+  id   String @id @default(uuid())
+  name String @unique
+}
+model PartyEmployee {
+  id             String @id @default(uuid())
+  partyId        String
+  rank           String
+  firstName      String
+  lastName       String
+  employeeNumber String
+}
+model EquipmentDefinition {
+  id                       String  @id @default(uuid())
+  name                     String  @unique
+  defaultCategory          String?
+  defaultLowStockThreshold Int?
+  unitOfMeasurement        String?
+}
+model AppNotification {
+  id        String   @id @default(uuid())
+  message   String
+  timestamp DateTime @default(now())
+  isRead    Boolean  @default(false)
+  type      String
+  link      String?
+  eventId   String?
+}
+model CalendarEvent {
+  id            String  @id @default(uuid())
+  title         String
+  date          DateTime
+  description   String?
+  reminderValue Int?
+  reminderUnit  String?
+}
+model Vehicle {
+  id                 String             @id @default(uuid())
+  type               String
+  registrationNumber String             @unique
+  owningParty        String
+  fuelType           String?
+  fuelAllowanceLiters Float?
+  status             String             @default("available")
+  fuelEntries        FuelEntry[]
+  maintenanceRecords MaintenanceRecord[]
+}
+model FuelEntry {
+  id              String   @id @default(uuid())
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  date            DateTime
+  odometerReading Float
+  litersFilled    Float
+  costPerLiter    Float?
+  totalCost       Float
+  notes           String?
+}
+model MaintenanceRecord {
+  id              String   @id @default(uuid())
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  date            DateTime
+  type            String
+  odometerReading Float?
+  cost            Float?
+  description     String
+  nextDueDate     DateTime?
+  nextDueOdometer Float?
+  notes           String?
+}
+model FixedFurnitureItem {
+  id                      String  @id @default(uuid())
+  partyId                 String
+  equipmentType           String
+  quantity                Int
+  administrativeNumbering String?
+  serialNumber            String?
+  location                String?
+  status                  String?
+}
+model Appropriation {
+  id              String     @id @default(uuid())
+  name            String
+  allocatedAmount Float
+  description     String?
+  spendings       Spending[]
+}
+model Spending {
+  id                    String        @id @default(uuid())
+  appropriationId       String
+  appropriation         Appropriation @relation(fields: [appropriationId], references: [id])
+  spentAmount           Float
+  spendingDate          DateTime
+  description           String?
+  supplier              String?
+  supplyRequestNumber   String?
+  supplyRequestDate     DateTime?
+  supplyRequestFileName String?
+  invoiceNumber         String?
+  invoiceDate           DateTime?
+  invoiceFileName       String?
+}
